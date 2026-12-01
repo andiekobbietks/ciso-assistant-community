@@ -1,0 +1,4 @@
+{
+  "fixture": true,
+  "description": "Synthetic scanner output used to test evidence hashing. Not a real security finding."
+}
