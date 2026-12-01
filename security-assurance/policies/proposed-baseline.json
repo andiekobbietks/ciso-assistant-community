@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "proposed-baseline-1",
+  "block_at_or_above": ["critical", "high"],
+  "unknown_severity": "inconclusive",
+  "excluded_statuses": ["accepted_risk", "false_positive", "fixed", "not_affected", "informational"]
+}
