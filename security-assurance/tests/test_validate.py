@@ -1,5 +1,7 @@
 import hashlib, json, tempfile, unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from validate import safe_evidence_path, validate_bundle
 
 class EvidenceBundleTests(unittest.TestCase):
