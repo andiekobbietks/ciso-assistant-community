@@ -1,30 +1,56 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse, hashlib, json, sys
+import argparse
+import hashlib
+import json
+import sys
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 
 BASE = Path(__file__).resolve().parent
-SCHEMAS = {"manifest": BASE / "schemas/evidence-manifest.schema.json", "finding": BASE / "schemas/finding.schema.json"}
+SCHEMAS = {
+    "manifest": BASE / "schemas/evidence-manifest.schema.json",
+    "finding": BASE / "schemas/finding.schema.json",
+}
 
 def load_json(path: Path) -> Any:
     with path.open("r", encoding="utf-8") as stream:
         return json.load(stream)
 
 def validate_schema(document: Any, schema_path: Path, label: str) -> list[str]:
-    schema = load_json(schema_path)\n    Draft202012Validator.check_schema(schema)\n    validator = Draft202012Validator(schema, format_checker=FormatChecker())
-    return [f"{label}: {error.json_path}: {error.message}" for error in sorted(validator.iter_errors(document), key=lambda e: list(map(str, e.absolute_path)))]
+    schema = load_json(schema_path)
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    return [
+        f"{label}: {error.json_path}: {error.message}"
+        for error in sorted(
+            validator.iter_errors(document),
+            key=lambda error: list(map(str, error.absolute_path)),
+        )
+    ]
 
 def safe_evidence_path(root: Path, relative: str) -> Path:
     candidate = PurePosixPath(relative)
-    if candidate.is_absolute() or not candidate.parts or any(part in ("", ".", "..") for part in candidate.parts):
+    windows_candidate = PureWindowsPath(relative)
+    if (
+        candidate.is_absolute()
+        or windows_candidate.is_absolute()
+        or bool(windows_candidate.drive)
+        or "\\" in relative
+        or not candidate.parts
+        or any(part in ("", ".", "..") for part in candidate.parts)
+    ):
         raise ValueError(f"unsafe evidence path: {relative!r}")
+
     resolved_root = root.resolve(strict=True)
-    target = root.joinpath(*candidate.parts)
-    if target.is_symlink():
-        raise ValueError(f"evidence path must not be a symlink: {relative}")
-    resolved = target.resolve(strict=True)
+    current = root
+    for part in candidate.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"evidence path must not contain symlinks: {relative}")
+
+    resolved = current.resolve(strict=True)
     if not resolved.is_relative_to(resolved_root) or not resolved.is_file():
         raise ValueError(f"evidence path escapes bundle root or is not a file: {relative}")
     return resolved
@@ -35,6 +61,7 @@ def validate_bundle(root: Path, manifest_path: Path, findings_dir: Path) -> list
     errors.extend(validate_schema(manifest, SCHEMAS["manifest"], str(manifest_path)))
     if errors:
         return errors
+
     evidence_by_id: dict[str, dict[str, Any]] = {}
     for item in manifest["evidence"]:
         if item["id"] in evidence_by_id:
@@ -45,9 +72,13 @@ def validate_bundle(root: Path, manifest_path: Path, findings_dir: Path) -> list
             evidence_path = safe_evidence_path(root, item["path"])
             digest = hashlib.sha256(evidence_path.read_bytes()).hexdigest()
             if digest.lower() != item["sha256"].lower():
-                errors.append(f"evidence digest mismatch for {item['id']}: expected {item['sha256']}, got {digest}")
+                errors.append(
+                    f"evidence digest mismatch for {item['id']}: "
+                    f"expected {item['sha256']}, got {digest}"
+                )
         except (OSError, ValueError) as exc:
             errors.append(f"evidence {item['id']}: {exc}")
+
     if not findings_dir.exists() or not findings_dir.is_dir():
         errors.append(f"findings directory does not exist: {findings_dir}")
         return errors
