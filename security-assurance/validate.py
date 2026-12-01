@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 import argparse, hashlib, json, sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -13,7 +13,7 @@ def load_json(path: Path) -> Any:
         return json.load(stream)
 
 def validate_schema(document: Any, schema_path: Path, label: str) -> list[str]:
-    validator = Draft202012Validator(load_json(schema_path), format_checker=FormatChecker())
+    schema = load_json(schema_path)\n    Draft202012Validator.check_schema(schema)\n    validator = Draft202012Validator(schema, format_checker=FormatChecker())
     return [f"{label}: {error.json_path}: {error.message}" for error in sorted(validator.iter_errors(document), key=lambda e: list(map(str, e.absolute_path)))]
 
 def safe_evidence_path(root: Path, relative: str) -> Path:
