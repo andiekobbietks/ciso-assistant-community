@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://andiekobbietks.github.io/ciso-assistant-community/security-assurance/schemas/finding.schema.json",
+  "title": "Independent Security Assurance Finding",
+  "description": "Portable normalised finding. Original scanner output remains separate evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "title", "status", "severity", "confidence", "asset", "evidence_refs", "provenance", "first_observed"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "description": {"type": "string"},
+    "status": {"enum": ["open", "confirmed", "accepted_risk", "false_positive", "fixed", "not_affected", "informational"]},
+    "severity": {"enum": ["critical", "high", "medium", "low", "informational", "unknown"]},
+    "confidence": {"enum": ["high", "medium", "low", "unknown"]},
+    "cwe": {"type": "array", "items": {"type": "string", "pattern": "^CWE-[0-9]+$"}, "uniqueItems": true},
+    "advisories": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "identifier"],
+      "properties": {
+        "type": {"enum": ["repository", "file", "dependency", "container_image", "deployment", "service", "host", "other"]},
+        "identifier": {"type": "string", "minLength": 1},
+        "version": {"type": "string"},
+        "digest": {"type": "string", "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"}
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string"},
+        "start_line": {"type": "integer", "minimum": 1},
+        "end_line": {"type": "integer", "minimum": 1}
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "ecosystem": {"type": "string"},
+        "version": {"type": "string"},
+        "fixed_version": {"type": "string"},
+        "direct": {"type": "boolean"}
+      }
+    },
+    "remediation": {"type": "string"},
+    "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "minItems": 1},
+    "exception_ref": {"type": "string"},
+    "first_observed": {"type": "string", "format": "date-time"},
+    "last_observed": {"type": "string", "format": "date-time"},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "commit", "collector", "collector_version", "policy_version", "collected_at"],
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "commit": {"type": "string", "pattern": "^[a-fA-F0-9]{7,64}$"},
+        "artefact_digest": {"type": "string"},
+        "collector": {"type": "string", "minLength": 1},
+        "collector_version": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1},
+        "collected_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}
