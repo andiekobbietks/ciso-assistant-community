@@ -13,7 +13,7 @@ This directory contains the first executable foundation of the independent assur
 | Finding-to-evidence reference validation | Implemented |
 | Path traversal and symlink rejection for evidence files | Implemented |
 | Synthetic regression tests | Implemented |
-| Dependency, secret, SAST and container scanners | Not implemented |
+| Scanner adapter contract | Implemented (specification only) |\n| Trivy, OSV-Scanner, Gitleaks and Semgrep adapters | Not implemented |\n| Deterministic policy evaluator | Implemented (proposed baseline only) |\n| Dependency, secret, SAST and container scanners | Not implemented |
 | Runtime/deployment assessment | Not implemented |
 | Policy engine and release gate | Not implemented |
 | SBOM/VEX generation | Not implemented |
@@ -36,7 +36,7 @@ python security-assurance/validate.py
 
 On Windows PowerShell, activate with `.venv-assurance\\Scripts\\Activate.ps1`.
 
-The example bundle is synthetic. Its sample finding is not a real finding against this repository.
+The example bundle is synthetic. Its sample finding is not a real finding against this repository. The policy in `policies/proposed-baseline.json` is a demonstration threshold, not an approved production release policy. `policy_evaluate.py` evaluates only normalised findings supplied to it; it does not run scanners or establish that all required checks were performed.
 
 ## Contract evolution
 
