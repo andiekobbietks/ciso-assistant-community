@@ -8,7 +8,7 @@
   "properties": {
     "schema_version": {"const": "1.0.0"},
     "policy_id": {"type": "string", "minLength": 1},
-    "block_at_or_above": {"type": "array", "items": {"enum": ["critical", "high", "medium", "low", "informational"]}, "uniqueItems": true},
+    "block_at_or_above": {"type": "array", "items": {"enum": ["critical", "high", "medium", "low", "informational"]}, "uniqueItems": true, "minItems": 1},
     "unknown_severity": {"enum": ["inconclusive", "fail"]},
     "excluded_statuses": {"type": "array", "items": {"enum": ["accepted_risk", "false_positive", "fixed", "not_affected", "informational"]}, "uniqueItems": true}
   }
