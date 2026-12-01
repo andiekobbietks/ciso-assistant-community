@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "id": "EXAMPLE-001",
+  "title": "Synthetic example finding",
+  "description": "This is a fabricated fixture for contract validation, not a finding against the repository.",
+  "status": "informational",
+  "severity": "informational",
+  "confidence": "high",
+  "advisories": [],
+  "asset": {
+    "type": "repository",
+    "identifier": "andiekobbietks/ciso-assistant-community"
+  },
+  "evidence_refs": ["ev-example-001"],
+  "first_observed": "2026-12-01T10:00:00Z",
+  "last_observed": "2026-12-01T10:00:00Z",
+  "provenance": {
+    "repository": "andiekobbietks/ciso-assistant-community",
+    "commit": "0129e974f7aee985c2edc98565a0c400f78f0c4a",
+    "collector": "assurance-contract-validator",
+    "collector_version": "0.1.0",
+    "policy_version": "draft-0.1.0",
+    "collected_at": "2026-12-01T10:00:00Z"
+  }
+}
