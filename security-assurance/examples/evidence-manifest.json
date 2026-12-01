@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "example-run-001",
+  "scope": {
+    "repository": "andiekobbietks/ciso-assistant-community",
+    "commit": "0129e974f7aee985c2edc98565a0c400f78f0c4a",
+    "paths": ["backend/pyproject.toml", "docker-compose.yml"],
+    "artefact_digests": []
+  },
+  "collected_at": "2026-12-01T10:00:00Z",
+  "collector": {
+    "name": "assurance-contract-validator",
+    "version": "0.1.0",
+    "environment": "synthetic-example"
+  },
+  "policy_version": "draft-0.1.0",
+  "known_exclusions": ["No live deployment was assessed."],
+  "unavailable_checks": ["Container image scan not run in this synthetic fixture."],
+  "evidence": [
+    {
+      "id": "ev-example-001",
+      "path": "examples/raw/sample-scan.json",
+      "sha256": "e15b63bb241d252e385a8f80865ec531a688f7fd01f28c5b35da2fff2d1aa2c5",
+      "media_type": "application/json",
+      "source": "synthetic-fixture",
+      "tool_version": "fixture-1",
+      "collected_at": "2026-12-01T10:00:00Z"
+    }
+  ]
+}
