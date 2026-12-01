@@ -1,26 +1,29 @@
 # Independent Security Assurance Layer
 
-This directory contains the first executable foundation of the independent assurance design. It is deliberately isolated from the CISO Assistant application runtime.
+This directory contains the executable foundation of the independent assurance design. It is deliberately isolated from the CISO Assistant application runtime.
 
 ## Current implementation status
 
 | Capability | Status |
 |---|---|
 | Independent, read-only contract validator | Implemented |
-| Versioned finding JSON Schema | Implemented |
-| Versioned evidence-manifest JSON Schema | Implemented |
-| Evidence SHA-256 integrity verification | Implemented |
-| Finding-to-evidence reference validation | Implemented |
-| Path traversal and symlink rejection for evidence files | Implemented |
+| Versioned finding and evidence-manifest JSON Schemas | Implemented |
+| Evidence SHA-256 integrity and finding-reference checks | Implemented |
+| POSIX/Windows path traversal and symlink rejection | Implemented |
 | Synthetic regression tests | Implemented |
-| Scanner adapter contract | Implemented (specification only) |\n| Trivy, OSV-Scanner, Gitleaks and Semgrep adapters | Not implemented |\n| Deterministic policy evaluator | Implemented (proposed baseline only) |\n| Dependency, secret, SAST and container scanners | Not implemented |
+| Scanner adapter contract | Implemented (specification only) |
+| Trivy, OSV-Scanner, Gitleaks and Semgrep adapters | Not implemented |
+| Deterministic policy evaluator | Implemented (proposed baseline only) |
+| Dependency, secret, SAST and container scanners | Not implemented |
 | Runtime/deployment assessment | Not implemented |
-| Policy engine and release gate | Not implemented |
+| Enforced production release gate | Not implemented |
 | SBOM/VEX generation | Not implemented |
 
 ## Design boundary
 
 The validator reads a supplied bundle. It does not import Django, connect to the application, modify the repository being assessed, access production credentials or certify security. Its PASS means only that the supplied manifest, finding documents, evidence references and evidence digests satisfy these contracts.
+
+The policy evaluator validates finding documents and applies a separate versioned policy. Its decision applies only to the findings supplied. It cannot establish scan completeness or infer that an unrun scanner found nothing. Empty input is INCONCLUSIVE. Accepted-risk findings require an exception reference.
 
 ## Run locally
 
@@ -32,11 +35,12 @@ python -m venv .venv-assurance
 python -m pip install -r security-assurance/requirements.txt
 python -m unittest discover -s security-assurance/tests -v
 python security-assurance/validate.py
+python security-assurance/policy_evaluate.py
 ```
 
 On Windows PowerShell, activate with `.venv-assurance\\Scripts\\Activate.ps1`.
 
-The example bundle is synthetic. Its sample finding is not a real finding against this repository. The policy in `policies/proposed-baseline.json` is a demonstration threshold, not an approved production release policy. `policy_evaluate.py` evaluates only normalised findings supplied to it; it does not run scanners or establish that all required checks were performed.
+The example bundle and proposed policy are synthetic. The sample finding is not a real finding against this repository. `policies/proposed-baseline.json` is a demonstration threshold, not an approved production release policy.
 
 ## Contract evolution
 
