@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://andiekobbietks.github.io/ciso-assistant-community/security-assurance/schemas/policy.schema.json",
+  "title": "Independent Security Assurance Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "policy_id", "block_at_or_above", "unknown_severity"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "policy_id": {"type": "string", "minLength": 1},
+    "block_at_or_above": {"type": "array", "items": {"enum": ["critical", "high", "medium", "low", "informational"]}, "uniqueItems": true},
+    "unknown_severity": {"enum": ["inconclusive", "fail"]},
+    "excluded_statuses": {"type": "array", "items": {"enum": ["accepted_risk", "false_positive", "fixed", "not_affected", "informational"]}, "uniqueItems": true}
+  }
+}
