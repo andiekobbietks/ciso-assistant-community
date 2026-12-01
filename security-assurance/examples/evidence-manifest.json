@@ -20,7 +20,7 @@
     {
       "id": "ev-example-001",
       "path": "examples/raw/sample-scan.json",
-      "sha256": "d7f7c4a9e5d4b3e3f5a6b7c8d9e0f11223344556677889900aabbccddeeff001",
+      "sha256": "e15b63bb241d252e385a8f80865ec531a688f7fd01f28c5b35da2fff2d1aa2c5",
       "media_type": "application/json",
       "source": "synthetic-fixture",
       "tool_version": "fixture-1",
