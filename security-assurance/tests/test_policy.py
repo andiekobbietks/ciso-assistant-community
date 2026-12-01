@@ -1,4 +1,7 @@
+import sys
 import unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from policy_evaluate import evaluate
 
 class PolicyEvaluationTests(unittest.TestCase):
@@ -7,7 +10,7 @@ class PolicyEvaluationTests(unittest.TestCase):
             "policy_id": "test-policy",
             "block_at_or_above": ["critical", "high"],
             "unknown_severity": "inconclusive",
-            "excluded_statuses": ["accepted_risk", "false_positive", "fixed", "not_affected", "informational"]
+            "excluded_statuses": ["false_positive", "fixed", "not_affected", "informational"]
         }
 
     def test_high_fails(self):
@@ -22,8 +25,12 @@ class PolicyEvaluationTests(unittest.TestCase):
         result = evaluate([{"id": "F-3", "status": "open", "severity": "unknown"}], self.policy)
         self.assertEqual(result["decision"], "INCONCLUSIVE")
 
-    def test_accepted_risk_is_excluded_by_explicit_policy(self):
+    def test_accepted_risk_without_exception_is_inconclusive(self):
         result = evaluate([{"id": "F-4", "status": "accepted_risk", "severity": "critical"}], self.policy)
+        self.assertEqual(result["decision"], "INCONCLUSIVE")
+
+    def test_accepted_risk_with_exception_reference_passes(self):
+        result = evaluate([{"id": "F-4", "status": "accepted_risk", "severity": "critical", "exception_ref": "EX-1"}], self.policy)
         self.assertEqual(result["decision"], "PASS")
 
     def test_failure_takes_precedence(self):
@@ -32,6 +39,10 @@ class PolicyEvaluationTests(unittest.TestCase):
             {"id": "F-6", "status": "open", "severity": "critical"}
         ], self.policy)
         self.assertEqual(result["decision"], "FAIL")
+
+    def test_empty_findings_is_inconclusive(self):
+        result = evaluate([], self.policy)
+        self.assertEqual(result["decision"], "INCONCLUSIVE")
 
 if __name__ == "__main__":
     unittest.main()
