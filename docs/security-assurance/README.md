@@ -1,8 +1,8 @@
 # Independent Security Assurance Layer
 
-**Status:** Proposed architecture; documentation foundation only.  
+**Status:** Proposed architecture with an initial executable contract and policy prototype.  
 **Scope:** Independent assessment of the CISO Assistant source, build artefacts and deployment configuration.  
-**Implementation status:** Not implemented by this documentation change.
+**Implementation status:** Evidence contracts, validator, synthetic tests and proposed-policy evaluator implemented; scanner adapters and production enforcement remain outstanding.
 
 ## Purpose
 
@@ -112,8 +112,8 @@ A PASS is bounded by the declared scope, commit, artefact digests, tools, polici
 
 ## Decision records
 
-The ADRs in [adr/](adr/) define the decisions required to complete this design. All are initially **Proposed**. They become Accepted only after review and implementation planning. ADR acceptance does not imply implementation.
+The ADRs in [adr/](adr/) define the decisions required to complete this design. The adapter interface is specified in [SCANNER-ADAPTER-CONTRACT.md](SCANNER-ADAPTER-CONTRACT.md). All are initially **Proposed**. They become Accepted only after review and implementation planning. ADR acceptance does not imply implementation.
 
 ## Current limitations
 
-This change adds design documentation only. It does not add scanners, alter application settings, change GitHub security settings, run a penetration test, or establish that the repository is production-ready.
+The current branch adds the evidence contract validator, synthetic regression tests, a scanner-adapter specification and a prototype policy evaluator. It does not yet run dependency, secret, SAST, container or runtime scanners; generate SBOM/VEX; alter application settings; change GitHub security settings; or perform a penetration test. The prototype policy is not approved for production gating.
