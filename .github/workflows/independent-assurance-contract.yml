@@ -40,3 +40,6 @@ jobs:
 
       - name: Validate synthetic evidence bundle
         run: python security-assurance/validate.py
+
+      - name: Evaluate synthetic findings against proposed policy
+        run: python security-assurance/policy_evaluate.py
