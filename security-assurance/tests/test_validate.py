@@ -56,5 +56,20 @@ class EvidenceBundleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 safe_evidence_path(Path(tmp), "../outside.json")
 
+    def test_windows_path_traversal_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                safe_evidence_path(Path(tmp), r"..\\outside.json")
+
+    def test_symlink_component_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "evidence.json").write_text("{}", encoding="utf-8")
+            (root / "linked").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                safe_evidence_path(root, "linked/evidence.json")
+
 if __name__ == "__main__":
     unittest.main()
